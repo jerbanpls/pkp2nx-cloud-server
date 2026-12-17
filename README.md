@@ -40,9 +40,12 @@ on your home subnet that your router will not give to phones/PCs (for example
 ### Step 2: Start the container
 
 **On Unraid:**
-1. Import [unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml) (or
-   build the image first with `docker build -t pkp2nx-cloud-server:latest .` if
-   not pulling from a registry).
+1. Import [unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml).
+   The template pulls `ghcr.io/jerbanpls/pkp2nx-cloud-server:latest`. If no
+   image has been published there yet (or you prefer your own build), run
+   `docker build -t pkp2nx-cloud-server:latest .` in this folder on the Unraid
+   server first, then change the template's **Repository** field to
+   `pkp2nx-cloud-server:latest`.
 2. Set **Network Type** to **Custom : br0**.
 3. Set **Fixed IP address** to your chosen IP (`192.168.1.50`).
 4. Set **SERVER_IP** to that exact same IP (`192.168.1.50`).
