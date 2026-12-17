@@ -6,6 +6,15 @@ It provides local matchmaking, island storage, a UDP STUN responder, and an
 optional LAN `/pkp/island-time` endpoint. It does **not** include Nintendo's
 official services, game files, firmware, certificates, or keys.
 
+## What You Need vs. What You Do NOT Need
+
+- **Needed:** Docker (or Unraid 7+ with `br0` custom network enabled), an unused
+  static IP address on your home router's LAN subnet (for example `192.168.1.50`,
+  outside your router's automatic DHCP range), and `PKP2NX` on your modded Switch.
+- **NOT Needed:** No public domain name, no router port-forwarding, no reverse
+  proxy, no Tailscale/Cloudflare tunnel exposure, and no manual `openssl` commands
+  (`entrypoint.sh` creates your certificates automatically on first start).
+
 ## Legal & Security Notice
 
 - Only use this server with legally owned game dumps on consoles you own.
@@ -19,34 +28,50 @@ official services, game files, firmware, certificates, or keys.
   (`/atmosphere/hosts/emummc.txt`: put explicit NPLN rules for your LAN IP
   **above** `127.0.0.1 *nintendo*`).
 
-## Quick Start (Docker / Unraid)
+## Step-by-Step Setup (Beginner Friendly)
 
-### 1. Build or pull the container
+### Step 1: Pick a free LAN IP on your router
 
+Because Unraid's web UI already uses port `443`, the container gets its own
+home-network IP via Docker's `br0` network (`macvlan`). Pick one IP address
+on your home subnet that your router will not give to phones/PCs (for example
+`192.168.1.50`) and reserve it in your router settings.
+
+### Step 2: Start the container
+
+**On Unraid:**
+1. Import [unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml) (or
+   build the image first with `docker build -t pkp2nx-cloud-server:latest .` if
+   not pulling from a registry).
+2. Set **Network Type** to **Custom : br0**.
+3. Set **Fixed IP address** to your chosen IP (`192.168.1.50`).
+4. Set **SERVER_IP** to that exact same IP (`192.168.1.50`).
+5. Click **Apply**.
+
+**On plain Linux / Docker Compose:**
+Edit `SERVER_IP` in [docker-compose.yml](docker-compose.yml) and run:
 ```sh
-docker build -t pkp2nx-cloud-server:latest .
+docker compose up -d --build
 ```
 
-### 2. Unraid (`br0` custom IP — recommended)
-
-Unraid's web UI already binds TCP `443` on the host IP, so assign the container
-an unused static IP on `br0` outside your router's DHCP pool (for example,
-`192.168.1.50`) and set `SERVER_IP=192.168.1.50`.
-
-An example template is provided at
-[unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml).
-
-On first boot, `entrypoint.sh` automatically creates a **unique local Root CA**
+On first start, `entrypoint.sh` automatically creates a **unique local Root CA**
 and server certificate inside `/certs`:
+- `/certs/ca.der` — public certificate for your Switches.
+- `/certs/ca.key` and `/certs/server.key` — private keys; keep on your server only.
 
-- `/certs/ca.der` — copy this **public CA file only** to each Switch SD card at
-  `sdmc:/switch/ounce2nx/cloud_ca.der`.
-- `/certs/ca.key` and `/certs/server.key` — private keys; keep them on your
-  server only.
+### Step 3: Copy `ca.der` to each Switch
 
-### 3. Switch `emummc.txt` DNS setup
+Copy `/mnt/user/appdata/pkp2nx-cloud-server/certs/ca.der` (the public file only,
+never `.key` files) to every Switch SD card at:
+```text
+sdmc:/switch/ounce2nx/cloud_ca.der
+```
 
-Replace `192.168.1.50` with your own `SERVER_IP`:
+### Step 4: Point NPLN domains to your server on Switch
+
+Open `/atmosphere/hosts/emummc.txt` on each Switch SD card and put these lines
+at the **top** (replacing `192.168.1.50` with your own `SERVER_IP`), keeping
+the Nintendo wildcard block at the **bottom**:
 
 ```text
 192.168.1.50 npln.nintendo.net
@@ -58,6 +83,19 @@ Replace `192.168.1.50` with your own `SERVER_IP`:
 127.0.0.1 *nintendo*
 127.0.0.1 *nintendowifi*
 127.0.0.1 *nintendoswitch*
+```
+
+### Step 5: Reboot Switches & Play
+
+Reboot your Switches so `dns_mitm` reloads `emummc.txt`, launch the game, and
+open Cloud Islands. Different consoles use their own console account ID so each
+Switch appears as a separate player automatically.
+
+*(Optional)* For shared island time sync across consoles, add these two lines
+to the game's `settings.ini` (`sdmc:/switch/ounce2nx/games/<game>/settings.ini`):
+```ini
+cloud_host = 192.168.1.50
+cloud_time_port = 8080
 ```
 
 ## License & Attribution
