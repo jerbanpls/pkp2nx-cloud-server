@@ -1,46 +1,70 @@
-# Pokopia Cloud Server
+# PKP2NX Private Cloud Server
 
-A self-hosted replacement for the NPLN services used by Pokémon Pokopia's Cloud Islands. It provides matchmaking, island storage, a STUN responder and an optional account portal. It does **not** provide Nintendo's official services, game files, firmware or keys.
+Self-hosted LAN NPLN backend for PKP2NX Cloud Islands, derived from
+[Raikaru/pokopia-cloud-server](https://github.com/Raikaru/pokopia-cloud-server).
+It provides local matchmaking, island storage, a UDP STUN responder, and an
+optional LAN `/pkp/island-time` endpoint. It does **not** include Nintendo's
+official services, game files, firmware, certificates, or keys.
 
-**Status:** Experimental. Two game instances have joined the same island on one PC, including through the public service. A successful join across separate networks is not established. The original-story co-op components are unfinished and are not a playable feature.
+## Legal & Security Notice
 
-## Requirements
+- Only use this server with legally owned game dumps on consoles you own.
+- **Trusted LAN only:** With `INSECURE_NO_AUTH=1` (`--insecure-no-auth`) or
+  `HTTP_PORT=8080`, connections are unauthenticated on your LAN. **Do not**
+  port-forward or expose this container to the internet without client
+  certificate authentication (`--client-ca` and `--auth-db`).
+- Keep `/certs/ca.key`, `/certs/server.key`, `/data/`, and backups private.
+  Never redistribute generated keys or certificates.
+- Keep official Nintendo domains blocked on your Switch emuMMC
+  (`/atmosphere/hosts/emummc.txt`: put explicit NPLN rules for your LAN IP
+  **above** `127.0.0.1 *nintendo*`).
 
-- Python 3.10 or newer and OpenSSL.
-- A compatible [notsapinho/Eglantine](https://github.com/notsapinho/Eglantine/releases) build with private-server support. The launcher offers to download one when needed and checks the executable before using it.
-- Your own game, decryption keys and any required firmware.
-- For public hosting: a domain, HTTPS, and the account portal and launcher dependencies.
+## Quick Start (Docker / Unraid)
 
-## Getting started
-
-Install the server dependencies from this directory:
+### 1. Build or pull the container
 
 ```sh
-python -m venv .venv
-# Windows: .venv\Scripts\python.exe -m pip install -r requirements.txt
-# Linux/macOS: .venv/bin/python -m pip install -r requirements.txt
+docker build -t pkp2nx-cloud-server:latest .
 ```
 
-[Generate a server certificate and CA, configure the emulator, and start the server](docs/server-operations.md#setup). That guide also covers [public hosting with accounts and passkeys](docs/server-operations.md#accounts-passkeys-and-the-launcher), [backups and restore](docs/server-operations.md#backups), and [network and relay configuration](docs/server-operations.md#network-exposure).
+### 2. Unraid (`br0` custom IP — recommended)
 
-## Security
+Unraid's web UI already binds TCP `443` on the host IP, so assign the container
+an unused static IP on `br0` outside your router's DHCP pool (for example,
+`192.168.1.50`) and set `SERVER_IP=192.168.1.50`.
 
-- Some deployed versions allow any island member with the island password to overwrite its save. Check the running server, not just its version label, before allowing multiple players; the host-authority changes in this working tree are not automatically deployed. Guest-hosted saves remain experimental: isolated tests verified host transfer, guest save/reopen, and another guest joining while the owner was away; multiple-guest host transfer and separate-network play remain unverified. See the [hosting limits](docs/server-operations.md#what-the-server-enforces).
-- Without client-certificate authentication the server **does not authenticate users**. Keep it on loopback or a trusted network; use client-certificate mode for public hosting.
-- Players' IP addresses can be exposed without relay-only mode. See the guide's [relay and security limitations](docs/server-operations.md#security-limitations).
-- Keep certificates' private keys, account databases, `data/`, backups and logs private. The data directory contains a signing secret; verbose logs can contain tokens and player information.
+An example template is provided at
+[unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml).
 
-## Main files
+On first boot, `entrypoint.sh` automatically creates a **unique local Root CA**
+and server certificate inside `/certs`:
 
-- `server.py` — game service, storage, matchmaking and STUN.
-- `portal.py` — accounts, passkeys and device enrollment.
-- `launcher.py` — player-side account linking and local gateway.
-- `snapshot.py` and `backup.py` — server snapshots and backup transport. `backup.py` is configured for one deployment; review its host, paths and profiles before reuse.
-- `campaign_*.py` — experimental, incomplete story co-op research; the durable campaign API is not wired into the server.
-- `test_*.py` — regression tests.
+- `/certs/ca.der` — copy this **public CA file only** to each Switch SD card at
+  `sdmc:/switch/ounce2nx/cloud_ca.der`.
+- `/certs/ca.key` and `/certs/server.key` — private keys; keep them on your
+  server only.
 
-Protocol message layouts follow [kinnay/NPLN-Protocols](https://github.com/kinnay/NPLN-Protocols).
+### 3. Switch `emummc.txt` DNS setup
 
-## License
+Replace `192.168.1.50` with your own `SERVER_IP`:
 
-The code in this repository is licensed under the GNU General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE). Dependencies have their own licenses. This license does not grant rights to Pokémon, Nintendo, game files, firmware or keys.
+```text
+192.168.1.50 npln.nintendo.net
+192.168.1.50 *.npln.nintendo.net
+192.168.1.50 *.npln.srv.nintendo.net
+192.168.1.50 *.t.npln.srv.nintendo.net
+192.168.1.50 *.lp1.t.npln.srv.nintendo.net
+
+127.0.0.1 *nintendo*
+127.0.0.1 *nintendowifi*
+127.0.0.1 *nintendoswitch*
+```
+
+## License & Attribution
+
+Licensed under the **GNU General Public License v3.0 or later** — see
+[LICENSE](LICENSE). Based on
+[Raikaru/pokopia-cloud-server](https://github.com/Raikaru/pokopia-cloud-server);
+modifications in `server.py` are marked with dated notices in accordance with
+GPLv3 §5(a). Protocol layouts follow
+[kinnay/NPLN-Protocols](https://github.com/kinnay/NPLN-Protocols).

@@ -1,0 +1,23 @@
+services:
+  pkp2nx-cloud-server:
+    build: .
+    image: pkp2nx-cloud-server:latest
+    container_name: pkp2nx-cloud-server
+    restart: unless-stopped
+    # Assign a dedicated LAN IP (macvlan br0) so TCP 443 does not collide with
+    # your NAS web UI, or map custom host ports if your client uses a proxy.
+    # Replace 192.168.1.50 with an unused static IP on your own LAN.
+    environment:
+      SERVER_IP: "192.168.1.50"
+      TLS_PORTS: "443,8443"
+      HTTP_PORT: "8080"
+      STUN_PORT: "3478"
+      INSECURE_NO_AUTH: "1"
+    ports:
+      - "443:443/tcp"
+      - "8443:8443/tcp"
+      - "8080:8080/tcp"
+      - "3478:3478/udp"
+    volumes:
+      - ./certs:/certs
+      - ./data:/data

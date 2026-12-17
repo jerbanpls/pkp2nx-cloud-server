@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Local NPLN backend for Pokemon Pokopia Cloud Islands.
 
+Modified 2026-12-17 (pkp2nx-cloud-server, GPL-3.0-or-later):
+  * Added optional GET/PUT /pkp/island-time handler on Storage for LAN shared island time.
+
 Every TLS port (default 443 and 8443) serves:
   * gRPC over HTTP/2 for nn.npln.auth.v1.Auth, nn.npln.ugcstore.v1.Ugcstore,
     nn.npln.matchmaking.v1.GameSessionService and nn.npln.gamesync.v1.Gamesync (live documents
@@ -1477,6 +1480,8 @@ class Storage:
                principal: Principal | None = None) -> Response:
         """Serves storage requests with account checks, including island attachment grants."""
         parts = urlsplit(target).path.strip("/").split("/")
+        if parts == ["pkp", "island-time"]:
+            return self.pkp_island_time(method, body)
         if len(parts) == 2 and ID_PATTERN.fullmatch(parts[1]):
             kind, resource = parts
             if kind == "upload" and method in ("PUT", "POST"):
@@ -1490,6 +1495,32 @@ class Storage:
         log.info("storage %s %s (%d bytes, range=%s) -> %d", method, target, len(body),
                  headers.get("content-range") or headers.get("range") or "-", result.status)
         return result
+
+    def pkp_island_time(self, method: str, body: bytes) -> Response:
+        """PKP2NX addition (2026-12-17): optional shared island time for LAN play.
+        GET returns {"now": server unix seconds, "offset": seconds, "version": n};
+        PUT {"offset": s} stores the offset (game time = server time + offset) and
+        increments version. Intended for trusted LAN use only."""
+        path = self.store.path.parent / "pkp_island_time.json"
+        try:
+            state = json.loads(path.read_bytes())
+        except (OSError, ValueError):
+            state = {"offset": 0, "version": 0}
+        if method == "PUT":
+            try:
+                offset = int(json.loads(body or b"{}")["offset"])
+            except (ValueError, KeyError, TypeError):
+                return response(400, b'body must be {"offset": <seconds>}\n')
+            if abs(offset) > 50 * 365 * 86400:
+                return response(400, b"offset out of range\n")
+            state = {"offset": offset, "version": int(state.get("version", 0)) + 1}
+            write_durably(path, json.dumps(state).encode())
+            log.info("pkp island time set: offset %d s, version %d", offset, state["version"])
+        elif method not in ("GET", "HEAD"):
+            return response(405, b"method not allowed\n")
+        out = {"now": int(time.time()), "offset": int(state.get("offset", 0)),
+               "version": int(state.get("version", 0))}
+        return response(200, json.dumps(out).encode(), "application/json")
 
     def upload(self, upload_id: str, headers: dict[str, str], body: bytes,
                principal: Principal | None = None) -> Response:
