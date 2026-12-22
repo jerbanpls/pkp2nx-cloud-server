@@ -28,79 +28,35 @@ official services, game files, firmware, certificates, or keys.
   (`/atmosphere/hosts/emummc.txt`: put explicit NPLN rules for your LAN IP
   **above** `127.0.0.1 *nintendo*`).
 
-## Step-by-Step Setup (Beginner Friendly)
+## Quick Start
 
-### Step 1: Pick a free LAN IP on your router
+> **New to this? Follow the full [Setup Guide (docs/SETUP.md)](docs/SETUP.md).**
+> It walks through Unraid, Linux or Raspberry Pi, Windows or Mac, Synology or
+> another NAS, and explains why a Chromebook cannot host the server.
 
-Because Unraid's web UI already uses port `443`, the container gets its own
-home-network IP via Docker's `br0` network (`macvlan`). Pick one IP address
-on your home subnet that your router will not give to phones/PCs (for example
-`192.168.1.50`) and reserve it in your router settings.
-
-### Step 2: Start the container
+Pick an unused address on your home network outside the router's automatic
+(DHCP) range, for example `192.168.1.50`. The game connects on port `443`, so
+that address must answer on `443`.
 
 **On Unraid:**
-1. Import [unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml), or download it from the
-   [latest release](https://github.com/jerbanpls/pkp2nx-cloud-server/releases/latest/download/pkp2nx-cloud-server.xml).
-   The template pulls `ghcr.io/jerbanpls/pkp2nx-cloud-server:latest`. If no
-   image has been published there yet (or you prefer your own build), run
-   `docker build -t pkp2nx-cloud-server:latest .` in this folder on the Unraid
-   server first, then change the template's **Repository** field to
+1. Download the template from the
+   [latest release](https://github.com/jerbanpls/pkp2nx-cloud-server/releases/latest/download/pkp2nx-cloud-server.xml)
+   (or use [unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml)).
+   The `ghcr.io/jerbanpls/pkp2nx-cloud-server:latest` image is not published
+   yet: build it on the server with `docker build -t pkp2nx-cloud-server:latest .`
+   in this folder and set the template's **Repository** to
    `pkp2nx-cloud-server:latest`.
-2. Set **Network Type** to **Custom : br0**.
-3. Set **Fixed IP address** to your chosen IP (`192.168.1.50`).
-4. Set **SERVER_IP** to that exact same IP (`192.168.1.50`).
-5. Click **Apply**.
+2. Set **Network Type** to **Custom : br0**, **Fixed IP address** and
+   **SERVER_IP** to the same address, then click **Apply**.
 
-**On plain Linux / Docker Compose:**
-Edit `SERVER_IP` in [docker-compose.yml](docker-compose.yml) and run:
-```sh
-docker compose up -d --build
-```
+**On Linux / Docker Compose:**
+Edit `SERVER_IP` in [docker-compose.yml](docker-compose.yml) and run
+`docker compose up -d --build`.
 
-On first start, `entrypoint.sh` automatically creates a **unique local Root CA**
-and server certificate inside `/certs`:
-- `/certs/ca.der` — public certificate for your Switches.
-- `/certs/ca.key` and `/certs/server.key` — private keys; keep on your server only.
-
-### Step 3: Copy `ca.der` to each Switch
-
-Copy `/mnt/user/appdata/pkp2nx-cloud-server/certs/ca.der` (the public file only,
-never `.key` files) to every Switch SD card at:
-```text
-sdmc:/switch/ounce2nx/cloud_ca.der
-```
-
-### Step 4: Point NPLN domains to your server on Switch
-
-Open `/atmosphere/hosts/emummc.txt` on each Switch SD card and put these lines
-at the **top** (replacing `192.168.1.50` with your own `SERVER_IP`), keeping
-the Nintendo wildcard block at the **bottom**:
-
-```text
-192.168.1.50 npln.nintendo.net
-192.168.1.50 *.npln.nintendo.net
-192.168.1.50 *.npln.srv.nintendo.net
-192.168.1.50 *.t.npln.srv.nintendo.net
-192.168.1.50 *.lp1.t.npln.srv.nintendo.net
-
-127.0.0.1 *nintendo*
-127.0.0.1 *nintendowifi*
-127.0.0.1 *nintendoswitch*
-```
-
-### Step 5: Reboot Switches & Play
-
-Reboot your Switches so `dns_mitm` reloads `emummc.txt`, launch the game, and
-open Cloud Islands. Different consoles use their own console account ID so each
-Switch appears as a separate player automatically.
-
-*(Optional)* For shared island time sync across consoles, add these two lines
-to the game's `settings.ini` (`sdmc:/switch/ounce2nx/games/<game>/settings.ini`):
-```ini
-cloud_host = 192.168.1.50
-cloud_time_port = 8080
-```
+On first start, `entrypoint.sh` creates your own certificates in `/certs`.
+Copy only `/certs/ca.der` to each console as `cloud_ca.der`, add the hosts
+lines and reboot; the [Setup Guide](docs/SETUP.md#5-on-each-console) has the
+exact steps.
 
 ## License & Attribution
 
