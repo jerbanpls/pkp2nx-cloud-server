@@ -40,7 +40,8 @@ on your home subnet that your router will not give to phones/PCs (for example
 ### Step 2: Start the container
 
 **On Unraid:**
-1. Import [unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml).
+1. Import [unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml), or download it from the
+   [latest release](https://github.com/jerbanpls/pkp2nx-cloud-server/releases/latest/download/pkp2nx-cloud-server.xml).
    The template pulls `ghcr.io/jerbanpls/pkp2nx-cloud-server:latest`. If no
    image has been published there yet (or you prefer your own build), run
    `docker build -t pkp2nx-cloud-server:latest .` in this folder on the Unraid
