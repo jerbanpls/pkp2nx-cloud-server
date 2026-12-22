@@ -117,10 +117,8 @@ Write the address down. You will type it as `SERVER_IP` and on every console.
 This is the path PKP2NX has run on real hardware. You need Unraid 7 or newer
 with the custom `br0` network turned on in the Docker settings.
 
-The template normally pulls a ready-made image from
-`ghcr.io/jerbanpls/pkp2nx-cloud-server:latest`. **That image is not published
-yet**, so you build it on your server first (step 2 below). It takes a few
-minutes and only needs doing once per update.
+The template pulls the ready-made image
+`ghcr.io/jerbanpls/pkp2nx-cloud-server:latest`, so there is nothing to build.
 
 ### Step 1: Open a terminal on Unraid
 
@@ -129,25 +127,7 @@ minutes and only needs doing once per update.
 
 You should see: a black window with a command prompt.
 
-### Step 2: Build the image on your server
-
-1. Copy this line into the terminal and press Enter. It downloads this
-   project's files into your appdata folder:
-
-   ```sh
-   mkdir -p /mnt/user/appdata/pkp2nx-cloud-server/src && curl -L https://github.com/jerbanpls/pkp2nx-cloud-server/archive/refs/heads/main.tar.gz | tar xz -C /mnt/user/appdata/pkp2nx-cloud-server/src
-   ```
-
-2. Copy this line and press Enter. It builds the image:
-
-   ```sh
-   docker build -t pkp2nx-cloud-server:latest /mnt/user/appdata/pkp2nx-cloud-server/src/pkp2nx-cloud-server-main
-   ```
-
-You should see: the build steps scroll past and end without an error. The
-image is now called `pkp2nx-cloud-server:latest` on your server.
-
-### Step 3: Download the template
+### Step 2: Download the template
 
 1. In the same terminal, copy this line and press Enter:
 
@@ -157,7 +137,7 @@ image is now called `pkp2nx-cloud-server:latest` on your server.
 
 You should see: a short download progress line and no error.
 
-### Step 4: Add the container
+### Step 3: Add the container
 
 1. Open the **Docker** tab.
 2. Click **Add Container**.
@@ -166,24 +146,22 @@ You should see: a short download progress line and no error.
 
 You should see: a form filled in with the server's settings.
 
-### Step 5: Fill in the fields
+### Step 4: Fill in the fields
 
-1. **Repository:** change it to `pkp2nx-cloud-server:latest` (the image you
-   built in step 2).
-2. **Network Type:** pick **Custom : br0**.
-3. **Fixed IP address:** type your chosen address, for example `192.168.1.50`.
-4. **Server LAN IP (SERVER_IP):** type the **exact same** address.
-5. Leave the rest as they are:
+1. **Network Type:** pick **Custom : br0**.
+2. **Fixed IP address:** type your chosen address, for example `192.168.1.50`.
+3. **Server LAN IP (SERVER_IP):** type the **exact same** address.
+4. Leave the rest as they are:
    - **LAN Island Time HTTP Port** `8080`, **UDP STUN Port** `3478`.
    - **Certificates Path** `/mnt/user/appdata/pkp2nx-cloud-server/certs`.
    - **Cloud Islands Data Path** `/mnt/user/appdata/pkp2nx-cloud-server/data`.
    - Under advanced view: **TLS Ports** `443,8443`, **LAN No-Auth Mode** `1`,
      **Regenerate Server Cert on Boot** `0`.
-6. Click **Apply**.
+5. Click **Apply**.
 
-You should see: the container start and show as running in the Docker tab.
+You should see: the image download, then the container start and show as running in the Docker tab.
 
-### Step 6: Find `ca.der`
+### Step 5: Find `ca.der`
 
 The first start made your certificates in
 `/mnt/user/appdata/pkp2nx-cloud-server/certs`. The one your consoles need is:
@@ -203,12 +181,12 @@ Now go to [section 5: On each console](#5-on-each-console).
 
 Not tested by PKP2NX: written from the code and Docker's documented behaviour. Tell us how it goes.
 
-**Which processors work:** this repo does not say. The
-[Dockerfile](../Dockerfile) builds on the official `python:3.12-alpine` image,
-so it works on any processor that image is published for. Check that image's
-page on Docker Hub (its list of supported architectures) for yours. The other
-parts the build installs (`openssl` and two pure-Python packages, `h2` and
-`h11`) do not change this.
+**Which processors work:** the published image
+(`ghcr.io/jerbanpls/pkp2nx-cloud-server:latest`) is made for x86-64 (ordinary PCs
+and servers) and 64-bit ARM (Raspberry Pi 4 and 5 running a 64-bit system). The
+Compose steps below build the image on your machine from this repository
+instead, which works on any processor the official `python:3.12-alpine` image
+supports.
 
 ### Step 1: Install Docker
 
@@ -679,9 +657,8 @@ Because `certs` came along, the consoles keep their `cloud_ca.der`.
 
 ### Updating
 
-- **Unraid (own build):** run the two lines of [4a step 2](#step-2-build-the-image-on-your-server)
-  again, then in the Docker tab edit the container and click **Apply** so it
-  restarts on the new image.
+- **Unraid:** in the Docker tab, click **Check for Updates**, then **apply
+  update** on `pkp2nx-cloud-server` when it shows one.
 - **Linux, NAS or PC with Compose:** get the new files (download them again
   into the same folder, keeping `certs`, `data` and your
   `docker-compose.yml`), then run `docker compose up -d --build`.

@@ -42,10 +42,7 @@ that address must answer on `443`.
 1. Download the template from the
    [latest release](https://github.com/jerbanpls/pkp2nx-cloud-server/releases/latest/download/pkp2nx-cloud-server.xml)
    (or use [unraid/pkp2nx-cloud-server.xml](unraid/pkp2nx-cloud-server.xml)).
-   The `ghcr.io/jerbanpls/pkp2nx-cloud-server:latest` image is not published
-   yet: build it on the server with `docker build -t pkp2nx-cloud-server:latest .`
-   in this folder and set the template's **Repository** to
-   `pkp2nx-cloud-server:latest`.
+   It pulls the published image `ghcr.io/jerbanpls/pkp2nx-cloud-server:latest`.
 2. Set **Network Type** to **Custom : br0**, **Fixed IP address** and
    **SERVER_IP** to the same address, then click **Apply**.
 
