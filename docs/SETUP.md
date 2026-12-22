@@ -596,7 +596,7 @@ and `INFO`):
 
 ```text
 Local CA ready (/certs/ca.der, SHA256=...). Keep ca.key and server.key private.
-Copy /certs/ca.der to sdmc:/switch/ounce2nx/cloud_ca.der on each Switch.
+Copy /certs/ca.der to sdmc:/switch/pkp2nx/cloud_ca.der on each Switch.
 gRPC + storage (TLS) on 0.0.0.0:443
 gRPC + storage (TLS) on 0.0.0.0:8443
 storage (plain HTTP) on 0.0.0.0:8080

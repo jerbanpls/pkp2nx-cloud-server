@@ -19,7 +19,7 @@
   <CPUset/>
   <DonateText/>
   <DonateLink/>
-  <Requires>Custom network br0 with a free static LAN IP (outside DHCP), or another unused LAN IP. Generated /certs/ca.der must be copied to each Switch at sdmc:/switch/ounce2nx/cloud_ca.der.</Requires>
+  <Requires>Custom network br0 with a free static LAN IP (outside DHCP), or another unused LAN IP. Generated /certs/ca.der must be copied to each Switch at sdmc:/switch/pkp2nx/cloud_ca.der.</Requires>
   <Config Name="Server LAN IP (for STUN &amp; Cert SAN)" Target="SERVER_IP" Default="192.168.1.50" Mode="" Description="Set this to the exact static LAN IP you assigned in Fixed IP address above (e.g. 192.168.1.50)." Type="Variable" Display="always" Required="true" Mask="false">192.168.1.50</Config>
   <Config Name="TLS Ports" Target="TLS_PORTS" Default="443,8443" Mode="" Description="Comma-separated TLS ports for gRPC and island storage." Type="Variable" Display="advanced" Required="false" Mask="false">443,8443</Config>
   <Config Name="LAN Island Time HTTP Port" Target="HTTP_PORT" Default="8080" Mode="" Description="Plain HTTP port for /pkp/island-time sync (0 disables). Trusted LAN only." Type="Variable" Display="always" Required="false" Mask="false">8080</Config>

@@ -43,7 +43,7 @@ fi
 
 CA_FP="$(openssl x509 -in "$CERT_DIR/ca.crt" -noout -fingerprint -sha256 | cut -d= -f2)"
 echo "Local CA ready ($CERT_DIR/ca.der, SHA256=$CA_FP). Keep ca.key and server.key private."
-echo "Copy $CERT_DIR/ca.der to sdmc:/switch/ounce2nx/cloud_ca.der on each Switch."
+echo "Copy $CERT_DIR/ca.der to sdmc:/switch/pkp2nx/cloud_ca.der on each Switch."
 
 set -- --bind "$BIND_IP" --cert "$CERT_DIR/server.crt" --key "$CERT_DIR/server.key" --data-dir "$DATA_DIR"
 
