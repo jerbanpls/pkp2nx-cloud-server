@@ -53,6 +53,9 @@ Raikaru/pokopia-cloud-server (`upstream` remote, fetch only). Public repository,
 - The README is for beginners on a home network: no public domain, port forwarding or tunnel needed.
 
 ## 6. Build and verify
+The image `ghcr.io/jerbanpls/pkp2nx-cloud-server` (x86-64 and 64-bit ARM, public) is built and published by
+`.github/workflows/image.yml` when an image file changes on `main`, or by hand from the Actions tab (since 2026-12-21).
+
 From the repository root:
 
 ```bash
@@ -74,8 +77,6 @@ server they started, as the README steps say. The ops guide records what was tes
 | `unraid/pkp2nx-cloud-server.xml` | Unraid template |
 
 ## 8. Open questions
-- The Unraid template points at `ghcr.io/jerbanpls/pkp2nx-cloud-server:latest`, but no workflow in this repo builds
-  or publishes that image. How is it published?
 - `docs/server-operations.md` describes the upstream emulator setup (tested on one PC, bound to 127.0.0.1); the
   console LAN setup in the README is the PKP2NX use. Which should a test follow?
 - There is no `THIRD_PARTY.md`; dependencies are only in the `requirements*.txt` files.
