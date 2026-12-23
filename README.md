@@ -55,6 +55,12 @@ Copy only `/certs/ca.der` to each console as `cloud_ca.der`, add the hosts
 lines and reboot; the [Setup Guide](docs/SETUP.md#5-on-each-console) has the
 exact steps.
 
+## Community and Help
+
+Stuck, or want to share how it went? Join the Discord at
+[discord.pkp2nx.com](https://discord.pkp2nx.com) and ask in the PKP2NX or
+PKPal help forum. Never post keys, certificates, or game files there.
+
 ## License & Attribution
 
 Licensed under the **GNU General Public License v3.0 or later** — see
