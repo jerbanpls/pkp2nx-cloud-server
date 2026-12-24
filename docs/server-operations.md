@@ -1,6 +1,6 @@
 # Pokopia Cloud Server: operator guide
 
-A local stand-in for the Nintendo NPLN services that Pokémon Pokopia's Cloud Islands feature uses. It is a single Python script (`server.py`) meant to run alongside an Eglantine emulator build that can redirect DNS and trust a custom root CA.
+A local stand-in for the Nintendo NPLN services that Pokopia's Cloud Islands feature uses. It is a single Python script (`server.py`) meant to run alongside an Eglantine emulator build that can redirect DNS and trust a custom root CA.
 
 Every TLS port (443 and 8443 by default) serves:
 

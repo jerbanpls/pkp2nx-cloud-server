@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local NPLN backend for Pokemon Pokopia Cloud Islands.
+"""Local NPLN backend for Pokopia Cloud Islands.
 
 Modified 2026-12-17 (pkp2nx-cloud-server, GPL-3.0-or-later):
   * Added optional GET/PUT /pkp/island-time handler on Storage for LAN shared island time.
@@ -5728,7 +5728,7 @@ def turn_settings(args: argparse.Namespace) -> tuple[TurnServer | None, RelayOnl
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="Local NPLN backend for Pokemon Pokopia Cloud Islands.")
+    parser = argparse.ArgumentParser(description="Local NPLN backend for Pokopia Cloud Islands.")
     parser.add_argument("--bind", default="127.0.0.1", help="listen address (default 127.0.0.1)")
     parser.add_argument("--port", type=int, action="append",
                         help="TLS port for gRPC and storage; repeatable (default 443 and 8443)")
