@@ -23,6 +23,7 @@ Raikaru/pokopia-cloud-server (`upstream` remote, fetch only). Public repository,
 | `unraid/pkp2nx-cloud-server.xml` | Unraid template | |
 | `ca.cnf`, `server.cnf` | OpenSSL configs for the operator's own certificates | |
 | `test_*.py` | Tests (`unittest`), one per module | |
+| `docs/SETUP.md` | Setup guide for players, every kind of home server | pkp2nx.com/cloud-server forwards here |
 | `docs/server-operations.md` | Operator guide | |
 | `data/`, keys and certificates, `*.db`, `*.log`, `*.tar.gz` | Server state and secrets | git-ignored, never commit |
 
@@ -46,7 +47,7 @@ Raikaru/pokopia-cloud-server (`upstream` remote, fetch only). Public repository,
    `docs/server-operations.md`, and add a `.gitignore` rule when it holds user data.
 
 ## 5. Project-only rules
-- Our changes to upstream files are marked with dated notices (README, "License & Attribution").
+- Our changes to upstream files are marked with dated notices (README, "Credits").
 - Example addresses in docs and configs use placeholders such as `192.168.1.50` (README) and must stay examples.
 - Never commit keys, certificates, `data/`, account databases, snapshots or logs (`.gitignore` says why for each).
 - Line endings are LF (all tracked files).
@@ -71,7 +72,8 @@ server they started, as the README steps say. The ops guide records what was tes
 ## 7. Document map
 | File | For |
 |---|---|
-| `README.md` | Beginner setup with Docker or Unraid, legal notice, licence |
+| `README.md` | Front page in the same layout as PKP2NX and PKPal: short start, settings, legal notice, credits, licence |
+| `docs/SETUP.md` | Full setup guide, step by step, and common problems |
 | `docs/server-operations.md` | Operator guide: protocols, storage, limits, backups, exposure, accounts, security |
 | `LICENSE` | GPL-3.0-or-later |
 | `unraid/pkp2nx-cloud-server.xml` | Unraid template |

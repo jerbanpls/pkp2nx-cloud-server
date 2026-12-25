@@ -507,7 +507,7 @@ sdmc:/switch/pkp2nx/cloud_ca.der
 
 Note the new name: `cloud_ca.der`. Setups made before PKP1.2-pre3 have the
 folder `sdmc:/switch/ounce2nx/` instead; PKP2NX renames it to
-`sdmc:/switch/pkp2nx/` by itself. The server's log still names the old folder.
+`sdmc:/switch/pkp2nx/` by itself.
 
 ### Step 2: Add the hosts lines
 
