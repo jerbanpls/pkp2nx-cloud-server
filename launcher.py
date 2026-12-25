@@ -160,6 +160,11 @@ def choose_relay(given: str | None) -> str:
         relay = given
     if not relay:
         sys.exit("No relay configured: pass --relay or package the operator's relay.txt.")
+    return check_relay(relay)
+
+
+def check_relay(relay: str) -> str:
+    """`relay` if it is IPv4:port[,first-last]; exits with the expected form otherwise."""
     try:
         address, ports = relay.split(":", 1)
         ip = ipaddress.IPv4Address(address)
@@ -812,8 +817,11 @@ def configure_user_dir(home: Path, user_dir: Path, relay: str,
         write_file(ca_path, ca)
         print(f"Installed the gateway CA as {ca_path}.")
 
-    ini = (config_dir or user_dir / "config") / "qt-config.ini"
-    values = emulator_settings(ca_path, relay)
+    write_emulator_settings((config_dir or user_dir / "config") / "qt-config.ini", emulator_settings(ca_path, relay))
+
+
+def write_emulator_settings(ini: Path, values: dict[str, str]) -> None:
+    """Sets `values` in [Services] of the emulator's qt-config.ini; asks and keeps a copy before changing an existing file."""
     try:
         original = ini.read_bytes()
     except FileNotFoundError:
@@ -1119,6 +1127,8 @@ def main() -> None:
     run_parser.add_argument("--port", type=int, action="append",
                             help=f"listen port (default {GATEWAY_PORT}); repeatable")
     commands.add_parser("status", help="show the link and certificate state")
+    import lan  # the home-network mode; it builds on this module, so it is loaded here
+    lan.add_parser(commands)
     args = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
@@ -1132,6 +1142,8 @@ def main() -> None:
         configure(args)
     elif args.command == "status":
         status(args)
+    elif args.command == "lan":
+        lan.lan(args)
     else:
         try:
             loopback = ipaddress.ip_address(args.listen).is_loopback

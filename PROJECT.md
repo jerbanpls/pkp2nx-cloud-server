@@ -16,6 +16,7 @@ Raikaru/pokopia-cloud-server (`upstream` remote, fetch only). Public repository,
 | `server.py` | The server: gRPC over HTTP/2 on the TLS ports, island storage, STUN, relay, `/pkp/island-time` | upstream file; our changes carry dated notices at the top |
 | `portal.py` | Account portal: passkey (and optional Discord) accounts, launcher linking | |
 | `launcher.py` | PC launcher: links a PC to an account and starts the emulator | |
+| `lan.py` | `launcher.py lan`: home-network mode for the emulator, no account | passes the connection to the server unchanged |
 | `emulator_download.py` | Installs the emulator build from its public GitHub releases | asks the player first |
 | `campaign_*.py` | Experimental shared story campaigns (`campaign_api.py` is not wired in) | |
 | `snapshot.py`, `backup.py` | Consistent server snapshots; backup of a server host over SSH | |
@@ -55,7 +56,8 @@ Raikaru/pokopia-cloud-server (`upstream` remote, fetch only). Public repository,
 
 ## 6. Build and verify
 The image `ghcr.io/jerbanpls/pkp2nx-cloud-server` (x86-64 and 64-bit ARM, public) is built and published by
-`.github/workflows/image.yml` when an image file changes on `main`, or by hand from the Actions tab (since 2026-12-21).
+`.github/workflows/image.yml`. A changed image file on `main` publishes `:experimental` only; `:latest`, the main
+release, moves only by hand from the Actions tab with "latest" chosen (since 2026-12-25).
 
 From the repository root:
 

@@ -36,3 +36,6 @@ dist/
 *.spec
 portal.txt
 relay.txt
+
+# The container's certificates, keys and relay password (docker-compose.yml mounts ./certs)
+/certs/

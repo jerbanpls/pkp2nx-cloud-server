@@ -1,6 +1,7 @@
 # Builds the server's container image and publishes it as ghcr.io/jerbanpls/pkp2nx-cloud-server,
 # for x86-64 PCs and servers and for 64-bit ARM boards (Raspberry Pi 4 and 5 on a 64-bit system).
-# Runs when the files that go into the image change on main, and by hand from the Actions tab.
+# A change to the image files on main publishes the :experimental tag only. The :latest tag, which every
+# normal install uses, moves only when this is run by hand from the Actions tab with "latest" chosen.
 name: image
 
 on:
@@ -16,6 +17,12 @@ on:
       - campaign_store.py
       - .github/workflows/image.yml
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Which tag to publish
+        type: choice
+        options: [experimental, latest]
+        default: experimental
 
 permissions:
   contents: read
@@ -43,5 +50,5 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ghcr.io/jerbanpls/pkp2nx-cloud-server:latest
+            ghcr.io/jerbanpls/pkp2nx-cloud-server:${{ inputs.tag || 'experimental' }}
             ghcr.io/jerbanpls/pkp2nx-cloud-server:sha-${{ github.sha }}

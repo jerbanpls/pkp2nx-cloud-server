@@ -13,6 +13,8 @@ services:
       HTTP_PORT: "8080"
       STUN_PORT: "3478"
       INSECURE_NO_AUTH: "1"
+      # TURN_PORT: "3479"            # optional relay for Eglantine; also start the coturn service below
+      # TURN_RELAY_PORTS: "49160-49200"
     ports:
       - "443:443/tcp"
       - "8443:8443/tcp"
@@ -21,3 +23,19 @@ services:
     volumes:
       - ./certs:/certs
       - ./data:/data
+
+  # Optional TURN relay (docker compose --profile turn up -d), for an emulator whose game traffic may go only to one relay
+  # address (Eglantine: private_server_relay). Set TURN_PORT: "3479" above as well; the server then writes
+  # certs/turnserver.conf (shared secret, home-network peers only) and hands the relay out. Host networking: the relay
+  # needs its whole port range, and players reach it on SERVER_IP. Root inside the container reads the private certs folder.
+  coturn:
+    image: coturn/coturn:4.19.2
+    container_name: pkp2nx-cloud-turn
+    profiles: ["turn"]
+    restart: unless-stopped
+    depends_on: [pkp2nx-cloud-server]
+    network_mode: host
+    user: "0:0"
+    command: ["-c", "/certs/turnserver.conf"]
+    volumes:
+      - ./certs:/certs:ro

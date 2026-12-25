@@ -609,6 +609,62 @@ Nothing changes on the server. Do [section 5](#5-on-each-console) on every
 console. Each console uses its own account ID, so each shows up as a separate
 player. A game session holds up to 4 players (the server's default).
 
+### Playing from a PC with Eglantine
+
+Experimental, and not yet tested in the game by us. Tell us how it goes.
+
+Eglantine is an emulator. You need a build with private-server support, your
+own dump of the game in the same version as the other players, and Python 3.
+The PC and the server must be on the same home network. Ryujinx and its forks
+are not supported: their player number changes every few hours, so an island
+would lose its owner.
+
+**Set it up once:**
+
+1. Download this project to the PC (**Code**, then **Download ZIP**), extract
+   it, and copy the server's `ca.der` into that folder.
+2. Close Eglantine.
+3. Open a terminal in the folder and run these two lines:
+
+   ```sh
+   python -m pip install -r requirements-launcher.txt
+   python launcher.py lan --server 192.168.1.50 --ca ca.der --user-dir "C:\Eglantine\user" --configure-only
+   ```
+
+   Replace `192.168.1.50` with your `SERVER_IP`, and `C:\Eglantine\user` with
+   Eglantine's user folder. If Eglantine already has settings, the launcher
+   shows the changes and asks first, and keeps a copy of the old file.
+
+**Each time you play,** run this first and keep its window open. Close it with
+Ctrl+C when you are done:
+
+```sh
+python launcher.py lan --server 192.168.1.50
+```
+
+That is enough to make, upload and load your own island.
+
+**To visit other players,** Eglantine also needs a relay, a small program that
+passes the game's traffic between players. It only reaches home network
+addresses.
+
+1. Turn the relay setting on. It is not in the main release (`latest`) yet:
+   - **Compose:** in `docker-compose.yml`, remove the `# ` in front of
+     `TURN_PORT: "3479"`, then run `docker compose up -d --build`.
+   - **Unraid:** edit the container. Change **Repository** to
+     `ghcr.io/jerbanpls/pkp2nx-cloud-server:experimental`, add a **Variable**
+     with the key `TURN_PORT` and the value `3479`, and click **Apply**. To go
+     back, change `experimental` to `latest`.
+2. Start the relay:
+   - **Compose on Linux:** `docker compose --profile turn up -d`
+   - **Unraid:** add a `coturn/coturn:4.19.2` container on the **host**
+     network, with the server's certificates folder mounted read-only at
+     `/certs`, `--user=0:0` under **Extra Parameters** and
+     `-c /certs/turnserver.conf` under **Post Arguments**.
+3. The server's log shows a line that starts with `TURN relay`. Repeat the
+   set-up command above with the value at its end added, for example
+   `--relay 192.168.1.50:3479,49160-49200`.
+
 ### The server's address changed
 
 The certificate names the address, so make a new server certificate once:

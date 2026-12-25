@@ -127,6 +127,8 @@ Set these in the Unraid template or under `environment:` in
 | `HTTP_PORT` | `8080` | Shared island time, and island files for PKPal. Not encrypted. `0` turns it off |
 | `STUN_PORT` | `3478` | Helps consoles find each other. `0` turns it off |
 | `INSECURE_NO_AUTH` | `1` | `1`: no password, for a trusted home network only |
+| `TURN_PORT` | `0` (off) | Experimental version only. Relay for the Eglantine emulator, for example `3479` ([how](docs/SETUP.md#playing-from-a-pc-with-eglantine)) |
+| `TURN_RELAY_PORTS` | `49160-49200` | Experimental version only. The ports that relay uses |
 | `REGEN_SERVER_CERT` | `0` | Set to `1` for one start after [changing the address](docs/SETUP.md#the-servers-address-changed) |
 
 </details>
@@ -139,6 +141,9 @@ Set these in the Unraid template or under `environment:` in
   `certs`. Stop the server before you copy them
   ([how](docs/SETUP.md#backups)).
 - **Updates** keep both folders ([how](docs/SETUP.md#updating)).
+- **Eglantine,** an emulator for PC, can use this server too (experimental, not
+  yet tested in the game by us):
+  [steps](docs/SETUP.md#playing-from-a-pc-with-eglantine).
 - **PKPal,** our version for PC, Android and Mac, has an experimental Cloud
   Islands option for a server you run yourself:
   [PKPal's guide](https://github.com/jerbanpls/pkpal/blob/main/docs/cloud-island/README.md).
